@@ -6,7 +6,9 @@ import esprit.tn.autoloc.web.dto.VehiculeResponseDTO;
 import esprit.tn.autoloc.web.dto.VehiculeResumeDTO;
 import esprit.tn.autoloc.domain.CategorieVehicule;
 import esprit.tn.autoloc.domain.StatutVehicule;
+import esprit.tn.autoloc.web.dto.NbVehiculesAgenceDTO;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import java.util.List;
 
@@ -30,5 +32,14 @@ public interface IVehiculeService {
     long countByStatut(StatutVehicule statut);                                                    // K7
     List<VehiculeResumeDTO> findTop3MoinsChers();                                                 // K8
     List<VehiculeResumeDTO> findByAgence(Long agenceId);                                          // K9
-    List<VehiculeResumeDTO> findSansAgence();
+    List<VehiculeResumeDTO> findSansAgence();                                                     // K10
+    // Étape 7 : jointures JPQL
+    List<VehiculeResumeDTO> findByVilleAgence(String ville);                                      // J1
+    List<VehiculeResumeDTO> findByEquipement(String libelle);                                     // J2
+    List<VehiculeResumeDTO> findAvecAuMoinsNEquipements(long n);                                  // J3
+    List<VehiculeResumeDTO> findReservesParClient(Long clientId);                                 // J4
+    List<VehiculeResumeDTO> findJamaisReserves();                                                 // J5
+    List<VehiculeResumeDTO> findEnMaintenanceLe(LocalDate date);                                  // J6
+    // J7 : utilisé dans findById
+    List<NbVehiculesAgenceDTO> compterParAgence();                                                // J8
 }

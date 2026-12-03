@@ -13,7 +13,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import esprit.tn.autoloc.web.dto.NbVehiculesAgenceDTO;
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -119,5 +123,44 @@ public class VehiculeRestController {
     @GetMapping("recherche/sans-agence")                                       // K10
     public List<VehiculeResumeDTO> findSansAgence() {
         return vehiculeService.findSansAgence();
+    }
+
+    // ---------- Étape 7 : recherches avec jointures ----------
+    @GetMapping("ville/{ville}")                                               // J1
+    public List<VehiculeResumeDTO> findByVilleAgence(@PathVariable String ville) {
+        return vehiculeService.findByVilleAgence(ville);
+    }
+
+    @GetMapping("equipement/{libelle}")                                        // J2
+    public List<VehiculeResumeDTO> findByEquipement(@PathVariable String libelle) {
+        return vehiculeService.findByEquipement(libelle);
+    }
+
+    @GetMapping("equipements/min/{n}")                                         // J3
+    public List<VehiculeResumeDTO> findAvecAuMoinsNEquipements(@PathVariable long n) {
+        return vehiculeService.findAvecAuMoinsNEquipements(n);
+    }
+
+    @GetMapping("client/{clientId}")                                           // J4
+    public List<VehiculeResumeDTO> findReservesParClient(@PathVariable Long clientId) {
+        return vehiculeService.findReservesParClient(clientId);
+    }
+
+    @GetMapping("jamais-reserves")                                             // J5
+    public List<VehiculeResumeDTO> findJamaisReserves() {
+        return vehiculeService.findJamaisReserves();
+    }
+
+    @GetMapping("maintenance/{date}")                                          // J6 (ex. 2026-12-03)
+    public List<VehiculeResumeDTO> findEnMaintenanceLe(
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return vehiculeService.findEnMaintenanceLe(date);
+    }
+
+    // J7 : utilisé par GET /vehicules/{id}
+
+    @GetMapping("stats/par-agence")                                            // J8
+    public List<NbVehiculesAgenceDTO> compterParAgence() {
+        return vehiculeService.compterParAgence();
     }
 }

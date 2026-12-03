@@ -18,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import esprit.tn.autoloc.exception.DuplicateResourceException;
 import esprit.tn.autoloc.domain.CategorieVehicule;
 import esprit.tn.autoloc.domain.StatutVehicule;
+import esprit.tn.autoloc.web.dto.NbVehiculesAgenceDTO;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -39,8 +41,10 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     @Transactional(readOnly = true)
     public VehiculeResponseDTO findById(Long id) {
-        // charger le véhicule (404 si absent) puis le convertir
-        return vehiculeMapper.toDto(getEntity(id));
+        // Étape 7 — J7 : véhicule + agence + équipements en une seule requête (JOIN FETCH)
+        Vehicule vehicule = vehiculeRepository.findByIdAvecEquipements(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", id));
+        return vehiculeMapper.toDto(vehicule);
     }
 
     @Override
@@ -190,6 +194,49 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Transactional(readOnly = true)
     public List<VehiculeResumeDTO> findSansAgence() {
         return vehiculeMapper.toResumeDtoList(vehiculeRepository.findByAgenceIsNull());
+    }
+
+    // ---------- Étape 7 : jointures JPQL ----------
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByVilleAgence(String ville) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findByVilleAgence(ville));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByEquipement(String libelle) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findByEquipement(libelle));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findAvecAuMoinsNEquipements(long n) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findAvecAuMoinsNEquipements(n));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findReservesParClient(Long clientId) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findReservesParClient(clientId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findJamaisReserves() {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findJamaisReserves());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findEnMaintenanceLe(LocalDate date) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findEnMaintenanceLe(date));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NbVehiculesAgenceDTO> compterParAgence() {
+        return vehiculeRepository.compterParAgence();
     }
 
     private void verifier(Vehicule vehicule) {
